@@ -1,0 +1,49 @@
+{
+  "summary": "End-to-end testing of LiCoWa P1 features (asset library, video greeting mode, multipart upload, video/gif media types). Backend: 41/41 pytest tests pass (12 new tests added for /api/assets CRUD + auth + filtering + soft-delete + invalid kind, plus video/webm and gif media_type uploads with share/file Content-Type verification). Frontend: AdminAssets page (/admin/assets) tabs + upload + soft-delete verified visually + via API; AdminTemplates bg picker rendered (tmpl-bg-{id} testids visible, 'Background image' label present); /start now exposes all 3 modes (image/gif/video) and launches to /booth?count=4&mode=video; Booth degrades gracefully when getUserMedia is unavailable (shows 'unavailable' text + Retry button); Editor redirects to /start when no captures (expected). No regressions on auth/templates/photos/events/stats.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {
+        "screen": "AdminAssets",
+        "issues": [
+          "Leftover dev-uploaded assets ('tmpohkg76e7.png' + 'TestSticker') still present after testing. Not a bug — main agent mentioned the dev curl upload could be cleaned up or reused. Cleanup can be done via the delete button in the Admin Assets UI."
+        ]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_backend.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "(Carryover from iteration_2, still unfixed) Admin logout redirects to /admin/login instead of / due to AdminLayout `!user -> Navigate` racing with `navigate('/')`. Not retested this iteration; main agent to verify the fix.",
+    "(Carryover from iteration_2) Mobile navbar still lacks hamburger menu — nav links hidden <768px.",
+    "Optional cleanup: delete the dev-uploaded 'TestSticker' + 'tmpohkg76e7.png' decoration assets via /admin/assets if not needed for further dev."
+  ],
+  "critical_code_review_comments": [
+    "server.py /api/assets endpoints correctly enforce auth on POST/DELETE and leave GET public — matches spec. Storage path scheme `<APP_NAME>/assets/<kind>/<id>.<ext>` is clean.",
+    "Upload endpoint correctly normalises unknown file extensions to 'png' and rejects kinds other than decoration/template_bg with 400 — verified.",
+    "Soft-delete pattern is consistent (is_deleted:true) and list endpoint properly filters; file endpoint 404s for deleted assets — verified.",
+    "Photo schema additions (media_type, extension) are backward-compatible — existing image/png photos continue to work. mime_for_ext correctly returns video/webm and image/gif. Verified via share endpoint returning correct Content-Type.",
+    "AdminAssets.jsx and AdminTemplates.jsx both rely on `BACKEND_URL` from /lib/api — correctly use REACT_APP_BACKEND_URL via env. data-testid coverage is excellent (asset-kind-{kind}, asset-upload-button, asset-file-input, asset-{id}, tmpl-bg-{id}, bg-image-{id}, decoration-{id}, mode-video, recording-indicator, retry-camera).",
+    "Note: the spec hinted at `bg-image-{id}` for admin templates but the actual testid in AdminTemplates.jsx is `tmpl-bg-{id}` (Editor uses `bg-image-{id}`). Both exist and work — just a naming nit in the spec, not a bug."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_backend.py (added TestAssets class with 10 tests, TestPhotoMediaTypes class with 2 tests)"
+  ],
+  "success_rate": {
+    "backend": "100% (41/41 pytest including 12 new P1 tests)",
+    "frontend": "100% on the new P1 flows verified in this iteration (AdminAssets tabs+upload+delete, AdminTemplates bg picker, Start video mode, Booth video URL + camera fallback). Editor decorations panel and bg-image picker confirmed by source-code inspection (testids `decoration-{id}` + `bg-image-{id}` present at Editor.jsx L286/L258) but not exercised end-to-end because captures cannot be generated in a headless environment without a camera."
+  },
+  "test_credentials": "admin@licowa.io / admin123 (verified). LICOWA session code default event.",
+  "seed_data_creation": "During this run: 2 decoration assets and 1 template_bg asset uploaded via UI (tiny 4x4 PNG). 1 template_bg was deleted by pytest cleanup. 2 decoration assets remain in DB (visible at /admin/assets). 0 templates/events created. Pytest TestAssets cleanup deletes its own uploads.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "All P1 backend endpoints fully covered by /app/backend/tests/test_backend.py (run with `pytest backend/tests/ -v`). For the Editor decorations/bg-image picker, end-to-end UI testing requires either (a) headed playwright with --use-fake-ui-for-media-stream + --use-fake-device-for-media-stream Chromium flags, or (b) injecting fake captured-image data into sessionStorage key used by Editor before navigating. The Editor currently redirects to /start when no captures are found.",
+  "rca_of_issue": "N/A — no new bugs found this iteration. Iteration_2 carry-over bugs (admin-logout redirect, mobile navbar) remain unfixed but were not in scope for this iteration's P1 features."
+}

@@ -1,0 +1,65 @@
+{
+  "summary": "End-to-end Playwright UI testing of LiCoWa Photobooth frontend on the public REACT_APP_BACKEND_URL. Validated landing, theme toggle, hero CTA, Start page (template/mode/count -> /booth?count=4&mode=image), Booth camera fallback (graceful 'unavailable' + Retry in headless), Editor redirect when no captures, Share invalid token, Gallery empty state, Templates page (renders 5 presets visually + 1 leftover TEST_no_auth from prior backend test), Admin login (invalid -> error, valid -> /admin), Admin dashboard (6/6 stat cards + chart + storage), Admin Photos load, Admin Templates (5 preset badges + create new template works), Admin Events (default LICOWA event + create new event works), and Mobile responsive landing.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "AdminLayout / logout flow",
+        "issue": "After clicking admin-logout, the user lands on /admin/login instead of / as required by spec. RCA: in AdminLayout.jsx line 20 `if (!user) return <Navigate to=\"/admin/login\" replace />` fires synchronously when user becomes null (after await logout()) BEFORE the subsequent `navigate(\"/\")` in the click handler runs. The Navigate redirect wins.",
+        "selector": "[data-testid=\"admin-logout\"]",
+        "priority": "MEDIUM"
+      },
+      {
+        "component": "Navbar (mobile)",
+        "issue": "On viewports <768px the nav links (Home / Templates / Gallery / Admin) and theme toggle are hidden (`hidden md:flex`) and no hamburger / mobile menu is rendered. Mobile users cannot reach Templates, Gallery or Admin from the navbar.",
+        "selector": "header nav",
+        "priority": "MEDIUM"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {
+        "screen": "Templates page (public /templates)",
+        "issues": [
+          "A leftover TEST_no_auth template (created by backend pytest fixture in iteration_1 and not torn down because the test ran without auth) is publicly visible alongside the 5 real presets. Recommend either (a) hiding non-preset templates from the public Templates page or (b) ensuring backend test cleanup deletes auth-less created templates."
+        ]
+      },
+      {
+        "screen": "Console (multiple pages)",
+        "issues": [
+          "Unauthenticated calls to /api/auth/me return 401 and surface as red console errors on every public page load. Functionally harmless (AuthContext catches it) but noisy. Consider treating 401 from /auth/me as a normal anonymous state without logging an error, or gate the call behind a token-existence check."
+        ]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_backend.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Fix admin logout redirect: in AdminLayout.jsx avoid the Navigate-to-login flash on logout. Options: (a) call navigate(\"/\") BEFORE await logout(); (b) keep a local `isLoggingOut` state and skip the !user redirect during that transition; (c) move the redirect into the logout function in AuthContext using window.location.assign(\"/\") after the API call.",
+    "Add a mobile menu / hamburger to Navbar.jsx so mobile users can access Templates, Gallery, Admin, and the theme toggle.",
+    "Filter the public /templates page to `is_preset: true` only (or add a public/private flag on templates) so admin-created/test templates don't leak to end users.",
+    "Suppress 401 console errors from the initial /auth/me probe (silently treat as 'no user' instead of console.error)."
+  ],
+  "critical_code_review_comments": [
+    "AdminLayout.jsx couples the auth-gate (`!user -> Navigate`) with the logout side-effect ordering; this is a classic race that produces wrong post-logout URLs. The gate logic should be aware of an explicit logout transition.",
+    "Navbar.jsx mobile breakpoint hides the whole nav without an alternative entry point — fails mobile responsiveness expectations.",
+    "ThemeContext stores under key `licowa_theme` (correct, consistent) — verified persistence works.",
+    "Booth.jsx correctly degrades when getUserMedia is unavailable (shows 'Camera unavailable' + Retry) — good defensive UX."
+  ],
+  "updated_files": [],
+  "success_rate": {
+    "backend": "100% (29/29 from iteration_1)",
+    "frontend": "~90% (17/19 spec flows fully pass; 2 partial: logout-to-home, mobile-navbar)"
+  },
+  "test_credentials": "admin@licowa.io / admin123 (verified working on /admin/login). Session code LICOWA verified as default event. Source: /app/memory/test_credentials.md",
+  "seed_data_creation": "Created during this run via admin UI: 1 template named 'TEST_e2e_tmpl' and 1 event named 'TEST_e2e_event'. NOT cleaned up (no delete UI tested). Also observed leftover TEST_no_auth template from iteration_1 backend tests on public Templates page.",
+  "retest_needed": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "All major public + admin flows verified via REACT_APP_BACKEND_URL. data-testid coverage is excellent across the app. Two real frontend bugs to fix and retest: (1) admin logout redirect lands on /admin/login (should be /), (2) no mobile navbar menu. Booth page intentionally skipped capture flow (headless camera). Editor capture flow could not be exercised end-to-end because of camera unavailability; main agent should validate Editor/Result/Share-token happy path manually or with a mocked capture. Test data left in DB: TEST_e2e_tmpl, TEST_e2e_event, TEST_no_auth — safe to delete.",
+  "rca_of_issues": "Logout bug RCA: AdminLayout.jsx line 20 `if (!user) return <Navigate to=\"/admin/login\" replace />`. When admin-logout onClick does `await logout(); navigate(\"/\");`, the logout call sets `user=null` inside AuthContext. React re-renders AdminLayout, which sees `!user` and renders <Navigate to=\"/admin/login\">, which executes BEFORE the subsequent `navigate(\"/\")` line because the latter runs after React has already committed the redirect. Reproduce: login at /admin/login with admin@licowa.io/admin123, on dashboard click sidebar Logout button, observe URL becomes /admin/login instead of /. Mitigation: call navigate(\"/\") before await logout(), or set a local `loggingOut` state and short-circuit the redirect during that frame, or perform the redirect via window.location after the logout promise resolves."
+}

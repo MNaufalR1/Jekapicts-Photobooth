@@ -1,0 +1,51 @@
+{
+  "summary": "Comprehensive backend testing of LiCoWa Photobooth API. 29 pytest tests covering health, auth (login/me/cookie+bearer/invalid), templates (CRUD + preset protection), events (CRUD + session code lookup), photos (upload to Emergent storage, list, public list, soft delete, print count), share links (metadata, file download with Content-Disposition, download_count increment, 404 on invalid), QR code generation, and admin stats. All 29 tests PASS (100%).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "CORS middleware", "issue": "CORS_ORIGINS='*' combined with allow_credentials=True is invalid per CORS spec; browsers will reject credentialed requests. Should use explicit origin (REACT_APP_BACKEND_URL) when credentials are enabled."},
+      {"endpoint": "/api/auth/login", "issue": "Cookie set with secure=False even though the public URL is HTTPS. Should be secure=True in production; also SameSite=lax is fine for same-site, but for cross-site embeds None+Secure may be needed."},
+      {"endpoint": "/api/auth/login", "issue": "No brute-force lockout / rate limiting after repeated failed attempts (playbook expectation: lock after 5 fails)."},
+      {"endpoint": "/api/templates DELETE preset", "issue": "Returns 404 'Template not found or preset (cannot delete)' for presets. Functionally fine, but a 403 would be more semantically correct."},
+      {"endpoint": "/api/photos POST", "issue": "Endpoint is fully public (no auth, no rate limit, no size cap). Anyone can upload arbitrary base64 to Emergent storage which can be abused. Consider auth or per-session-code throttling + max payload size validation."},
+      {"endpoint": "/api/photos/{id}/print", "issue": "No auth required; anyone can inflate print counters."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_backend.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Tighten CORS: when allow_credentials=True, set explicit origins (not '*'). Use REACT_APP_BACKEND_URL / frontend origin.",
+    "Set cookie secure=True (HTTPS-only) in production and consider samesite='none' if frontend is on a different subdomain.",
+    "Add rate-limiting / brute-force lockout on /api/auth/login (5 fails → temporary lock).",
+    "Consider auth or session-code validation on /api/photos POST and /api/photos/{id}/print to prevent abuse.",
+    "Return 403 instead of 404 when attempting to delete a preset template (semantic correctness)."
+  ],
+  "critical_code_review_comments": [
+    "server.py is 745 lines, single-file. Recommend splitting into routers/ (auth.py, photos.py, templates.py, events.py, stats.py) and services/ (storage.py, security.py) for maintainability.",
+    "Synchronous `requests` calls (put_object/get_object) inside async FastAPI handlers block the event loop. Switch to httpx.AsyncClient or run via asyncio.to_thread/run_in_executor.",
+    "@app.on_event('startup'/'shutdown') is deprecated in modern FastAPI. Migrate to lifespan context manager.",
+    "JWT_SECRET defaults to 'change-me' if env missing — should fail-fast like MONGO_URL/DB_NAME instead of silently using a weak secret.",
+    "init_storage() uses a global mutable `storage_key` without locking; concurrent requests on cold start may race. Acceptable but worth a lock.",
+    "Photo upload (/api/photos) has no max-size validation — base64 of large images could exhaust memory.",
+    "qr endpoint builds share URL from request headers (origin/referer) which can be spoofed; for QR fidelity prefer FRONTEND_URL env var.",
+    "_id exclusion is handled correctly via projections — good."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_backend.py",
+    "/app/backend/tests/__init__.py (empty marker)"
+  ],
+  "success_rate": {"backend": "100% (29/29)", "frontend": "not tested"},
+  "test_credentials": "admin@licowa.io / admin123 (verified working); default event session_code: LICOWA (verified). File /app/memory/test_credentials.md present.",
+  "seed_data_creation": "Tests create transient TEST_-prefixed templates and events and clean them up. One photo is left soft-deleted (is_deleted=true) per cleanup pass; another photo from class fixture is deleted on teardown.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend is fully green. All 29 endpoints in scope verified. Emergent object storage is LIVE (real PUT/GET tested). Share token + download count + print count + QR PNG verified end-to-end. Test file is at /app/backend/tests/test_backend.py and uses a 4x4 PNG fixture; run with `pytest /app/backend/tests/test_backend.py -v`. Important fixture detail: api_client is function-scoped (no cookie leak between tests); auth_session is session-scoped admin. Frontend not tested in this iteration. Next testing agent should focus on UI flows: landing/photobooth camera, editor, share/QR display, admin dashboard, dark mode.",
+  "rca_of_issues": "Initial 5 failures during test development were due to a session-scoped api_client fixture retaining the access_token cookie from the login test, causing 'requires auth' assertions to return 200 instead of 401. Fixed by making api_client function-scoped. Not a backend bug."
+}

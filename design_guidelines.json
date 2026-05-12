@@ -1,0 +1,113 @@
+{
+  "project_name": "LiCoWa Modern Web Photobooth",
+  "theme": "Light & Dark Mode (User Toggle, default Light)",
+  "archetype": "Archetype 4 (Swiss & High-Contrast) infused with Apple-style Crystal Glassmorphism",
+  "design_philosophy": {
+    "core_concept": "A cinematic, frictionless photobooth experience. The UI recedes, allowing the user's photos and the camera view to become the hero. Combining Apple's hardware-like glassmorphism, Stripe's precise typography, and Notion's stark monochrome clarity.",
+    "emotional_tone": "Premium, professional, aesthetic, yet playful.",
+    "anti_patterns_avoided": "No muddy grays, no generic centered UI without tension, no overly saturated gradients everywhere (gradient is strictly for accent and ambient glow)."
+  },
+  "typography": {
+    "font_families": {
+      "headings": "Outfit, sans-serif",
+      "body": "Inter, sans-serif",
+      "mono": "JetBrains Mono, monospace"
+    },
+    "scales": {
+      "h1_hero": "text-5xl md:text-6xl tracking-tighter font-medium leading-tight",
+      "h2_section": "text-3xl md:text-4xl tracking-tight font-medium",
+      "h3_card": "text-xl md:text-2xl font-medium",
+      "body": "text-base md:text-lg text-muted-foreground leading-relaxed",
+      "labels": "text-xs tracking-[0.2em] uppercase font-semibold"
+    }
+  },
+  "colors": {
+    "light": {
+      "background": "#FAFAFA",
+      "surface": "#FFFFFF",
+      "text_primary": "#09090B",
+      "text_secondary": "#52525B",
+      "border": "rgba(9, 9, 11, 0.08)"
+    },
+    "dark": {
+      "background": "#050505",
+      "surface": "#0A0A0A",
+      "text_primary": "#FAFAFA",
+      "text_secondary": "#A1A1AA",
+      "border": "rgba(250, 250, 250, 0.1)"
+    },
+    "accents": {
+      "primary_gradient": "bg-gradient-to-br from-violet-600 to-blue-500",
+      "ambient_glow": "radial-gradient(ellipse at center, rgba(124,58,237,0.15) 0%, rgba(59,130,246,0.15) 50%, transparent 100%)",
+      "success": "#10B981",
+      "danger": "#EF4444"
+    }
+  },
+  "surfaces": {
+    "crystal_glass": {
+      "light": "backdrop-blur-2xl bg-white/70 border border-white/40 shadow-[0_8px_32px_rgba(0,0,0,0.04)]",
+      "dark": "backdrop-blur-2xl bg-black/50 border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.2)]"
+    },
+    "solid_cards": "bg-card text-card-foreground rounded-2xl border shadow-sm",
+    "corner_radius": {
+      "buttons": "rounded-full",
+      "cards": "rounded-3xl",
+      "inner_media": "rounded-2xl"
+    }
+  },
+  "motion": {
+    "library": "framer-motion",
+    "cinematic_countdown": {
+      "description": "3-2-1 countdown for the camera. The numbers scale down from 150% to 100% while fading out. Use a spring transition (stiffness: 200, damping: 20) to make it feel weighty and dramatic."
+    },
+    "flash_animation": "A pure white absolute positioned div that spikes to opacity 1 and fades to 0 over 0.8s ease-out.",
+    "page_transitions": "Subtle opacity fade (0 to 1) and slight y-axis translation (10px to 0) on mount.",
+    "hover_states": "Buttons scale up by 1.02, shadows intensify. Cards subtly lift (-translate-y-1)."
+  },
+  "layout_and_spacing": {
+    "philosophy": "Generous spacing. Let the UI breathe.",
+    "containers": "max-w-7xl mx-auto px-6 md:px-12",
+    "sections": "py-24 md:py-32",
+    "bento_grid": "grid grid-cols-1 md:grid-cols-12 gap-6"
+  },
+  "components_strategy": {
+    "navigation": "Crystal glass floating header (fixed top-4 left-1/2 -translate-x-1/2 rounded-full px-6 py-3 w-[calc(100%-2rem)] max-w-5xl z-50). Contains Logo, Nav Links, and a 'Launch Booth' CTA.",
+    "camera_mode": "Fullscreen overlay (z-[100]). Deep black background (#000000). Camera feed fills the screen with 32px padding on all sides, heavily rounded corners (rounded-[40px]). Floating glass controls at the bottom for Shutter, Retake, Mirror, Toggle Camera, Filters.",
+    "photostrip_editor": "Split view. Left side: Editor tools (Backgrounds, Stickers, Text) in a clean sidebar. Right side: Infinite canvas with a realistic drop-shadow 4R photostrip mockup in the center. Real-time Framer Motion drag constraints for stickers.",
+    "buttons": "Primary buttons use the violet-blue gradient text with a subtle glass background, OR solid gradient background with white text. Always include a hover glow."
+  },
+  "media": {
+    "image_urls": [
+      {
+        "url": "https://images.unsplash.com/photo-1777670881319-d304133879fb?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Njl8MHwxfHNlYXJjaHwzfHxwZW9wbGUlMjBsYXVnaGluZyUyMHBob3RvYm9vdGglMjBwYXJ0eXxlbnwwfHx8fDE3Nzg0ODQxMzJ8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Four friends posing and laughing together in front of mural",
+        "category": "hero_gallery_1"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1738156684532-b79bfb589344?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Njl8MHwxfHNlYXJjaHwyfHxwZW9wbGUlMjBsYXVnaGluZyUyMHBob3RvYm9vdGglMjBwYXJ0eXxlbnwwfHx8fDE3Nzg0ODQxMzJ8MA&ixlib=rb-4.1.0&q=85",
+        "description": "A group of people in costumes posing for a picture",
+        "category": "hero_gallery_2"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1733341128083-da64caf80055?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Njl8MHwxfHNlYXJjaHw0fHxwZW9wbGUlMjBsYXVnaGluZyUyMHBob3RvYm9vdGglMjBwYXJ0eXxlbnwwfHx8fDE3Nzg0ODQxMzJ8MA&ixlib=rb-4.1.0&q=85",
+        "description": "A group of people standing around each other",
+        "category": "hero_gallery_3"
+      },
+      {
+        "url": "https://images.pexels.com/photos/9342943/pexels-photo-9342943.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Group enjoying a fun photobooth moment at an indoor party with friends",
+        "category": "landing_page_hero_main"
+      }
+    ]
+  },
+  "instructions_to_main_agent": [
+    "Strictly follow the color palette. Do NOT use the violet/blue gradient everywhere. Use it EXCLUSIVELY for the primary CTA, the active state of toggles, and as a huge, blurred ambient background glow (opacity-20) behind the glass panels.",
+    "Use pure HTML + Tailwind for marketing/landing pages to ensure creative freedom. Use heavily customized Shadcn UI components for the Dashboard and Editor tools.",
+    "Implement Lucide React for minimal icons. Use them sparingly and keep stroke-width to 1.5 for elegance.",
+    "Camera functionality MUST be robust. Handle browser permissions gracefully. The UI over the camera MUST be floating, absolute positioned, and use the 'crystal_glass' styling.",
+    "Ensure all interactive elements have data-testid attributes for testing.",
+    "Never use generic standard placeholders for images; use the provided media URLs.",
+    "The 4R Editor must use Framer Motion for draggable elements (stickers/text) onto the canvas.",
+    "Apply dark mode via Tailwind 'dark:' prefix, controlled by a global state or Next-themes. Ensure contrast ratios remain accessible."
+  ]
+}

@@ -1,0 +1,7 @@
+Looking in indexes: https://pypi.org/simple, https://d33sy5i8bnduwe.cloudfront.net/simple/
+Collecting qrcode>=7.4 (from qrcode[pil]>=7.4)
+  Downloading qrcode-8.2-py3-none-any.whl.metadata (17 kB)
+Requirement already satisfied: Pillow in /root/.venv/lib/python3.11/site-packages (12.2.0)
+Downloading qrcode-8.2-py3-none-any.whl (45 kB)
+Installing collected packages: qrcode
+Successfully installed qrcode-8.2
